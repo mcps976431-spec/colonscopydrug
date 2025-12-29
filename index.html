@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大腸鏡衛教系統</title>
+    <style>
+        :root { --primary: #2c3e50; --secondary: #3498db; --success: #27ae60; --danger: #e74c3c; --bg: #f5f7fa; }
+        body { font-family: "Microsoft JhengHei", sans-serif; line-height: 1.6; background-color: var(--bg); color: #333; max-width: 800px; margin: 0 auto; padding: 15px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; border-top: 5px solid var(--secondary); }
+        h1, h2 { color: var(--primary); text-align: center; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; }
+        button { flex: 1; min-width: 140px; padding: 15px; border: none; border-radius: 8px; background: var(--secondary); color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-prev { background: #95a5a6; }
+        button:hover { opacity: 0.9; }
+        .hidden { display: none; }
+        .check-item { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #eee; justify-content: space-between; }
+        .check-label { display: flex; align-items: center; flex-grow: 1; }
+        .check-item input { width: 24px; height: 24px; margin-right: 12px; cursor: pointer; }
+        .time-log { font-size: 0.85em; color: var(--success); font-weight: bold; background: #e8f5e9; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--success); }
+        .alert-box { background: #e8f4fd; border-left: 5px solid var(--secondary); padding: 15px; margin: 15px 0; }
+        .danger-box { background: #f8d7da; border-left: 5px solid var(--danger); padding: 15px; margin: 15px 0; color: #721c24; }
+        .highlight { color: var(--danger); font-weight: bold; }
+        .water-section { margin: 10px 0 20px 10px; padding-left: 10px; border-left: 2px solid #ddd; }
+        .result-box { text-align: center; background: #e8f5e9; padding: 25px; border-radius: 10px; border: 2px dashed var(--success); }
+        input[type="time"] { padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 1.1em; width: 100%; box-sizing: border-box; }
+        .care-item { margin-bottom: 15px; padding: 10px; background: #fff; border-radius: 8px; border: 1px solid #eee; }
+        .nav-buttons { display: flex; gap: 10px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <h1>🏥 大腸鏡檢查互動衛教</h1>
+
+    <div id="step1" class="card">
+        <h2>1. 藥物重要提醒</h2>
+        <div class="alert-box" style="color: #2c3e50;">
+            <ol>
+                <li><strong>心臟病及高血壓藥：</strong>請於檢查當天早上服用清腸劑時一起服用。</li>
+                <li><strong>降血糖藥物：</strong><span class="highlight">檢查前一天及當天暫停使用</span>，以免造成低血糖。檢查後可正常服用。</li>
+                <li><strong>抗凝血劑：</strong>請與原處方醫師討論，若病情允許停藥，檢查前先停藥一週，並於檢查當天詢問醫師何時開始服用。</li>
+                <li><strong>活血產品：</strong>服用活血中藥(如當歸、人參、銀杏、紅花)或具抗凝血效果保健食品(如紅麴、魚油) <span class="highlight">建議停藥一個禮拜</span>。</li>
+                <li><strong>慢性病/保健品：</strong>建議在當天早上暫停。若需持續使用口服藥者，需於服用清腸劑<span class="highlight">之前 2 小時或之後 6 小時</span>服用，避免吸收受影響。</li>
+            </ol>
+        </div>
+        <button onclick="nextStep(2)">確認用藥提醒，下一步</button>
+    </div>
+
+    <div id="step2" class="card hidden">
+        <h2>2. 飲食注意事項</h2>
+        <div class="alert-box" style="background: #fff3cd; border-color: #ffc107;">
+            <strong>📅 檢查前 3 天：低渣飲食</strong><br>
+            ✅ 可吃：白稀飯、白吐司、白麵條、饅頭、蒸蛋、去皮魚肉、清澈肉湯/魚湯、運動飲料、蜂蜜水。<br>
+            ❌ 禁吃：蔬菜、水果、奶類、堅果、高纖維食物。
+        </div>
+        <div class="danger-box">
+            <strong>📅 檢查前 1 天：全天「無渣流質」</strong><br>
+            <span class="highlight">⚠️ 只能服用流質，絕對不能吃固體！</span><br>
+            建議：運動飲料、過濾後的魚湯/肉湯/菜湯(不能吃料)、蜂蜜水。
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-prev" onclick="nextStep(1)">回到上一步</button>
+            <button onclick="nextStep(3)">下一步</button>
+        </div>
+    </div>
+
+    <div id="step3" class="card hidden">
+        <h2>3. 選擇清腸藥物與檢查時間</h2>
+        <p><strong>第一步：請點選您的藥物</strong></p>
+        <div class="btn-group">
+            <button id="btn-bow" onclick="setMed('bow')">保可淨 (Bowklean)</button>
+            <button id="btn-nif" onclick="setMed('nif')">奈福利散 (Niflec)</button>
+        </div>
+        <p><strong>第二步：請輸入您的精確檢查時間</strong></p>
+        <input type="time" id="examTime" onchange="updateTimeLogic()">
+        <p id="time-hint" style="margin-top: 10px; font-weight: bold; color: var(--secondary);"></p>
+        
+        <div class="nav-buttons">
+            <button class="btn-prev" onclick="nextStep(2)">回到上一步</button>
+            <button id="start-prep" class="hidden" style="background: var(--success);" onclick="showPrep()">進入個別衛教進度表</button>
+        </div>
+    </div>
+
+    <div id="step4" class="card hidden">
+        <h2 id="prep-title">4. 服藥與水分補給進度表</h2>
+        <div id="prep-content"></div>
+        <hr>
+        <h3>麻醉/胃鏡特別確認</h3>
+        <div class="check-item">
+            <div class="check-label">
+                <input type="checkbox" id="extraScope" onchange="toggleExtraNote()">
+                <label for="extraScope">我有加做<strong>胃鏡</strong>或<strong>減痛(麻醉)大腸鏡</strong></label>
+            </div>
+        </div>
+        <p id="scopeNote" class="danger-box hidden"></p>
+        <div class="nav-buttons">
+            <button class="btn-prev" onclick="nextStep(3)">回到上一步</button>
+            <button onclick="nextStep(5)" style="background: var(--primary);">下一步：查看照護提醒</button>
+        </div>
+    </div>
+
+    <div id="step5" class="card hidden">
+        <h2>5. 生活照護與助便技巧</h2>
+        
+        <div class="care-item">
+            <strong style="color: var(--secondary);">🚽 排便姿勢技巧</strong>
+            <p>排便時建議在腳下放置一個<strong>小凳子（約 15-20 公分高）</strong>，讓身體微微前傾。</p>
+        </div>
+        
+
+        <div class="care-item">
+            <strong style="color: var(--secondary);">✋ 腸道按摩與走動</strong>
+            <p>服藥後請多在室內走動，並以手掌進行<strong>「順時鐘按摩肚子」</strong>。</p>
+        </div>
+        <div class="care-item">
+            <strong style="color: var(--secondary);">🧼 肛門皮膚照護</strong>
+            <p>多次排便易導致肛門皮膚紅腫刺痛，請盡量用<strong>「溫水沖洗」</strong>代替衛生紙擦拭。清潔後可塗抹薄薄一層<strong>凡士林或乳液</strong>作為保護屏障。</p>
+        </div>
+        <div class="care-item">
+            <strong style="color: var(--secondary);">⏳ 藥效作用時間參考</strong>
+            <ul>
+                <li><strong>保可淨：</strong>第一劑約 2 小時、第二劑約 1 小時起效。</li>
+                <li><strong>奈福利散：</strong>服藥後約 1 小時左右會開始排便作用。</li>
+            </ul>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-prev" onclick="nextStep(4)">回到上一步</button>
+            <button onclick="nextStep(6)" style="background: var(--success);">完成，查看最終目標</button>
+        </div>
+    </div>
+
+    <div id="step6" class="card hidden">
+        <h2>6. 清腸最終目標</h2>
+        <div class="result-box">
+            <h3 style="color: var(--success);">🎯 達成標準</h3>
+            <p>清腸成功的標準：排泄物呈現 <span class="highlight" style="font-size: 1.4em;">透明清澈如水狀</span></p>
+            <p style="font-size: 0.9em; color: #666;">（若仍有殘渣或深色糞便，請繼續補充水分）</p>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-prev" onclick="nextStep(5)">回到上一步</button>
+            <button onclick="location.reload()" style="background: #e74c3c;">清除所有紀錄重選</button>
+        </div>
+    </div>
+</div>
+<script>
+// 使用全域變數來保留狀態
+let state = { 
+    med: '', 
+    examTime: '', 
+    dose2: '', 
+    waterRecords: {}, 
+    extraScope: false 
+};
+
+function nextStep(step) {
+    document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+    document.getElementById('step' + step).classList.remove('hidden');
+    window.scrollTo(0,0);
+}
+
+function setMed(m) {
+    state.med = m;
+    updateButtonStyles();
+    checkSelection();
+}
+
+function updateButtonStyles() {
+    if(!state.med) return;
+    document.getElementById('btn-bow').style.background = state.med === 'bow' ? 'var(--primary)' : 'var(--secondary)';
+    document.getElementById('btn-nif').style.background = state.med === 'nif' ? 'var(--primary)' : 'var(--secondary)';
+}
+
+function updateTimeLogic() {
+    state.examTime = document.getElementById('examTime').value;
+    if(state.examTime) {
+        let [hour, min] = state.examTime.split(':').map(Number);
+        state.dose2 = (hour < 12) ? "04:00" : "07:00";
+        let periodText = (hour < 12) ? "上午檢查" : "下午檢查";
+        document.getElementById('time-hint').innerText = `檢測時段：${periodText} | 第二劑服藥時間：當天 ${state.dose2}`;
+
+        let stopWaterTime = new Date();
+        stopWaterTime.setHours(hour - 4, min);
+        let swH = stopWaterTime.getHours().toString().padStart(2, '0');
+        let swM = stopWaterTime.getMinutes().toString().padStart(2, '0');
+        document.getElementById('scopeNote').innerHTML = `🛑 提醒：檢查前 4 小時需「完全禁水」！<br>您的禁水起始時間為：<strong>${swH}:${swM}</strong>`;
+    }
+    checkSelection();
+}
+
+function checkSelection() {
+    if(state.med && state.examTime) document.getElementById('start-prep').classList.remove('hidden');
+}
+
+function toggleExtraNote() {
+    state.extraScope = document.getElementById('extraScope').checked;
+    document.getElementById('scopeNote').classList.toggle('hidden', !state.extraScope);
+}
+
+function showPrep() {
+    renderPrepContent();
+    nextStep(4);
+}
+
+function recordTime(id) {
+    const cb = document.getElementById(id);
+    const span = document.getElementById('log-' + id);
+    if(cb.checked) {
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')} 紀錄`;
+        state.waterRecords[id] = timeStr;
+        span.innerText = timeStr;
+    } else {
+        delete state.waterRecords[id];
+        span.innerText = '';
+    }
+}
+
+function renderPrepContent() {
+    const content = document.getElementById('prep-content');
+    let html = '';
+    if (state.med === 'bow') {
+        html = `            
+            <h3>第一劑：前一天 17:00</h3>
+            <div class="check-item"><div class="check-label"><input type="checkbox" id="d1" onclick="recordTime('d1')"><label for="d1">加入 150cc 常溫冷水攪拌 5 分鐘後立即喝完</label></div><span class="time-log" id="log-d1"></span></div>
+            <div class="note">💡 1小時後補水，每半小時喝 250cc (共 8 杯)</div> 
+            <div class="water-section">${generateWaterChecks(8, '第一劑後')}</div>
+            <div class="highlight">🛑 晚上 12:00 後禁食</div>
+            <br>
+            <h3>第二劑：當天 ${state.dose2}</h3>
+            <div class="check-item"><div class="check-label"><input type="checkbox" id="d2" onclick="recordTime('d2')"><label for="d2">加入 150cc 常溫冷水攪拌 5 分鐘後立即喝完</label></div><span class="time-log" id="log-d2"></span></div>
+            <div class="note">💡 半小時後補水，每半小時喝 250cc (共 3 杯)</div>
+            <div class="water-section">${generateWaterChecks(3, '第二劑後')}</div>
+        `;
+    } else {
+        html = `
+            <h3>藥粉泡製</h3>
+            <div class="check-item"><input type="checkbox" id="prep-bottle"><label for="prep-bottle">使用大寶特瓶，加入 2000cc 冷水溶解並先倒出1000cc冷藏(隔日使用)</label></div>
+            <h3>第一劑：前一天 19:00</h3>
+            <div class="check-item"><div class="check-label"><input type="checkbox" id="d1" onclick="recordTime('d1')"><label for="d1">1小時內慢慢喝完 1000cc</label></div><span class="time-log" id="log-d1"></span></div>
+            <div class="note">💡 1小時後補水，每半小時喝 250cc (共 4 杯)</div>
+            <div class="water-section">${generateWaterChecks(4, '第一劑後')}</div>
+            <br>
+            <h3>第二劑：當天 ${state.dose2}</h3>
+            <div class="check-item"><div class="check-label"><input type="checkbox" id="d2" onclick="recordTime('d2')"><label for="d2">1小時內慢慢喝完另外 1000cc</label></div><span class="time-log" id="log-d2"></span></div>
+            <div class="note">💡 1小時後補水，每半小時喝 250cc (共 4 杯)</div>
+            <div class="water-section">${generateWaterChecks(4, '第二劑後')}</div>
+        `;
+    }
+    content.innerHTML = html;
+    
+    // 重新恢復勾選狀態與時間紀錄
+    setTimeout(() => {
+        Object.keys(state.waterRecords).forEach(id => {
+            const el = document.getElementById(id);
+            const span = document.getElementById('log-' + id);
+            if(el) el.checked = true;
+            if(span) span.innerText = state.waterRecords[id];
+        });
+        document.getElementById('extraScope').checked = state.extraScope;
+        if(state.extraScope) document.getElementById('scopeNote').classList.remove('hidden');
+    }, 0);
+}
+
+function generateWaterChecks(num, prefix) {
+    let html = '';
+    for (let i = 1; i <= num; i++) {
+        let id = `${prefix}-${i}`;
+        html += `
+            <div class="check-item">
+                <div class="check-label">
+                    <input type="checkbox" id="${id}" onclick="recordTime('${id}')">
+                    <label for="${id}">${prefix} 250cc 第 ${i} 杯</label>
+                </div>
+                <span class="time-log" id="log-${id}"></span>
+            </div>`;
+    }
+    return html;
+}
+</script>
+
+</body>
+</html>
